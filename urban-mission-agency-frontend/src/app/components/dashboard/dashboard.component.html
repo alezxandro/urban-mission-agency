@@ -1,0 +1,190 @@
+<div class="container py-5">
+  @if (loading) {
+    <div class="d-flex justify-content-center align-items-center" style="min-height: 50vh">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Caricamento...</span>
+      </div>
+    </div>
+  }
+
+  @if (!loading) {
+    <div>
+      <div class="row mb-5">
+        <div class="col-12">
+          <div class="page-header card text-white border-0 shadow-lg">
+            <div class="card-body p-5">
+              <h1 class="display-4 fw-bold mb-2">
+                Benvenuto/a, <span class="text-primary">{{ currentUser?.username }}</span
+                >!
+              </h1>
+              <p class="lead mb-4 text-light opacity-75">
+                Consulta le missioni disponibili o creane una nuova.
+              </p>
+              <div class="d-flex flex-wrap gap-3">
+                <div
+                  class="points-badge d-inline-flex align-items-center bg-white text-dark rounded-pill px-4 py-2 shadow"
+                >
+                  <i class="fas fa-star text-warning me-2 fs-5"></i>
+                  <span class="fs-5 fw-bold">{{ currentUser?.total_score || 0 }} Punti</span>
+                </div>
+                @if (currentUser?.rank) {
+                  <div
+                    class="points-badge d-inline-flex align-items-center bg-white text-dark rounded-pill px-4 py-2 shadow"
+                  >
+                    <i class="fas fa-trophy text-primary me-2 fs-5"></i>
+                    <span class="fs-5 fw-bold">Classifica: #{{ currentUser.rank }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row g-4">
+        <div class="col-lg-7">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="h3 fw-bold mb-0">I tuoi incarichi</h2>
+            <a routerLink="/missions" class="btn btn-outline-primary rounded-pill px-4">
+              Vai a tutte le missioni
+            </a>
+          </div>
+          @if (myAcceptedMissions.length > 0) {
+            <div class="row g-3">
+              @for (mission of myAcceptedMissions; track mission) {
+                <div class="col-md-6">
+                  <div class="card h-100 border-0 shadow-sm mission-card transition-all">
+                    <div class="card-body p-4">
+                      <span
+                        class="badge bg-primary-subtle text-primary rounded-pill mb-2 px-3 py-2"
+                        >{{ mission.category }}</span
+                      >
+                      <h5 class="card-title fw-bold mt-2">{{ mission.title }}</h5>
+                      <p class="card-text text-muted small text-truncate-2">
+                        {{ mission.description }}
+                      </p>
+                      <div class="d-flex align-items-center text-muted small mb-3">
+                        <i class="fas fa-map-marker-alt me-2"></i>
+                        {{ mission.city || 'Posizione non specificata' }}
+                      </div>
+                      <div
+                        class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top"
+                      >
+                        <span class="text-warning fw-bold"
+                          ><i class="fas fa-coins me-1"></i> {{ mission.reward_points }}</span
+                        >
+                        <a
+                          [routerLink]="['/missions', mission.id]"
+                          class="btn btn-primary btn-sm rounded-pill px-3"
+                          >Continua</a
+                        >
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="text-center py-5 bg-light rounded-4 border-dashed border-2">
+              <i class="fas fa-clipboard-list fa-3x text-muted mb-3 opacity-50"></i>
+              <h4 class="text-muted">Nessun incarico in corso</h4>
+              <p class="text-muted mb-4">
+                Non hai ancora accettato nessuna missione. Esplora il catalogo per iniziare!
+              </p>
+              <a routerLink="/missions" class="btn btn-primary rounded-pill px-4"
+                >Trova una missione</a
+              >
+            </div>
+          }
+          <div class="mt-5">
+            <h2 class="h3 fw-bold mb-4">Le tue prove inviate</h2>
+            @if (mySubmittedMissions.length > 0) {
+              <div class="row g-3">
+                @for (mission of mySubmittedMissions; track mission) {
+                  <div class="col-md-6">
+                    <div class="card h-100 border-0 shadow-sm mission-card transition-all">
+                      <div class="card-body p-4 opacity-75">
+                        <span
+                          class="badge rounded-pill mb-2 px-3 py-2"
+                          [ngClass]="{
+                            'bg-primary-subtle text-primary': mission.proof_status === 'submitted',
+                            'bg-success-subtle text-success': mission.proof_status === 'approved',
+                            'bg-danger-subtle text-danger': mission.proof_status === 'rejected',
+                          }"
+                        >
+                          {{
+                            mission.proof_status === 'submitted'
+                              ? 'In Valutazione'
+                              : mission.proof_status === 'approved'
+                                ? 'Approvata'
+                                : 'Rifiutata'
+                          }}
+                        </span>
+                        <h5 class="card-title fw-bold mt-2">{{ mission.title }}</h5>
+                        <p class="card-text text-muted small text-truncate-2">
+                          {{ mission.description }}
+                        </p>
+                        <div
+                          class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top"
+                        >
+                          <span class="text-warning fw-bold"
+                            ><i class="fas fa-coins me-1"></i> {{ mission.reward_points }}</span
+                          >
+                          <a
+                            [routerLink]="['/missions', mission.id]"
+                            class="btn btn-outline-secondary btn-sm rounded-pill px-3"
+                            >Vedi Dettagli</a
+                          >
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="text-center py-4 bg-light rounded-4 border-dashed border-2">
+                <p class="text-muted mb-0">Nessuna prova inviata al momento.</p>
+              </div>
+            }
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <h2 class="h3 fw-bold mb-4">Prove ricevute (da valutare)</h2>
+          <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            @if (recentProofs.length > 0) {
+              <div class="list-group list-group-flush">
+                @for (proof of recentProofs; track proof) {
+                  <a
+                    [routerLink]="['/missions', proof.mission_id]"
+                    class="list-group-item list-group-item-action p-4 border-bottom proof-item"
+                  >
+                    <div class="d-flex w-100 justify-content-between align-items-center mb-2">
+                      <h6 class="mb-0 fw-bold text-truncate me-2">{{ proof.mission?.title }}</h6>
+                      <small class="text-muted text-nowrap">{{
+                        proof.created_at | date: 'shortDate'
+                      }}</small>
+                    </div>
+                    <p class="mb-1 text-muted small text-truncate">{{ proof.proof_text }}</p>
+                    <p class="mb-2 small">
+                      <i class="fas fa-user me-1 text-primary"></i>
+                      <span class="fw-bold">{{ proof.username || 'Agente Anonimo' }}</span>
+                    </p>
+                    <span class="badge bg-warning text-dark rounded-pill">Da valutare</span>
+                  </a>
+                }
+              </div>
+            } @else {
+              <div class="card-body text-center py-5">
+                <i class="fas fa-inbox fa-3x text-muted mb-3 opacity-50"></i>
+                <h5 class="text-muted mb-0">Nessuna prova ricevuta</h5>
+                <p class="text-muted small mt-2">
+                  Le prove inviate da altri utenti per le missioni che hai creato appariranno qui,
+                  pronte per essere valutate da te.
+                </p>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,103 @@
+<div class="container mt-5 pt-3 mb-5">
+  @if (loading) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Caricamento...</span>
+      </div>
+    </div>
+  }
+
+  @if (error) {
+    <div class="alert alert-danger text-center shadow-sm">
+      Impossibile caricare il profilo. Utente non trovato.
+      <br />
+      <a routerLink="/leaderboard" class="btn btn-outline-danger mt-3">Torna alla Classifica</a>
+    </div>
+  }
+
+  @if (profile && !loading) {
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-7">
+        <div class="card shadow-4-strong border-0 overflow-hidden">
+          
+          <div class="page-header text-white text-center py-5 pb-4 position-relative">
+            <div
+              class="profile-avatar-lg mx-auto bg-white text-primary rounded-circle d-flex align-items-center justify-content-center shadow"
+            >
+              {{ profile.username.charAt(0).toUpperCase() }}
+            </div>
+            <h2 class="fw-bold mt-3 mb-0">{{ profile.username }}</h2>
+            <p class="mb-0 text-white-50 mt-1">
+              <i class="fas fa-map-marker-alt me-1"></i> {{ profile.city || 'Città sconosciuta' }}
+            </p>
+          </div>
+          <div class="card-body pt-4 px-4 px-md-5 pb-5 bg-light">
+            
+            <div class="text-center mb-5 mt-2">
+              <p class="text-muted fst-italic fs-6 mb-0">
+                "{{ profile.bio || 'Nessuna biografia.' }}"
+              </p>
+            </div>
+            
+            <div class="row text-center mb-5 g-3">
+              <div class="col-4">
+                <div class="p-4 bg-white rounded-4 shadow-sm border border-light h-100">
+                  <h2 class="fw-bold text-primary mb-1">#{{ profile.rank }}</h2>
+                  <span class="text-muted text-uppercase small fw-bold">Classifica</span>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="p-4 bg-white rounded-4 shadow-sm border border-light h-100">
+                  <h2 class="fw-bold text-primary mb-1">{{ profile.total_score }}</h2>
+                  <span class="text-muted text-uppercase small fw-bold">Punti Totali</span>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="p-4 bg-white rounded-4 shadow-sm border border-light h-100">
+                  <h2 class="fw-bold text-success mb-1">{{ profile.completed_missions_count }}</h2>
+                  <span class="text-muted text-uppercase small fw-bold">Missioni Completate</span>
+                </div>
+              </div>
+            </div>
+            
+            <h5 class="fw-bold text-dark mb-4 pb-2 border-bottom">
+              <i class="fas fa-medal text-warning me-2"></i> Bacheca Distintivi
+            </h5>
+            @if (profile.badges && profile.badges.length > 0) {
+              <div class="row g-3">
+                @for (badge of profile.badges; track badge) {
+                  <div class="col-md-6">
+                    <div
+                      class="d-flex align-items-center p-3 bg-white rounded shadow-sm border-start border-warning border-4 h-100"
+                    >
+                      <div
+                        class="bg-warning text-white rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0"
+                        style="width: 50px; height: 50px; font-size: 1.2rem"
+                      >
+                        <i class="fas {{ badge.icon }}"></i>
+                      </div>
+                      <div>
+                        <h6 class="mb-1 fw-bold text-dark">{{ badge.badge_name }}</h6>
+                        <p class="small text-muted mb-1 lh-sm">{{ badge.description }}</p>
+                        <small class="text-warning fw-bold" style="font-size: 0.75rem"
+                          ><i class="fas fa-check-circle me-1"></i> Sbloccato il
+                          {{ badge.earned_at | date: 'shortDate' }}</small
+                        >
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+            @if (!profile.badges || profile.badges.length === 0) {
+              <div class="text-center py-5 bg-white rounded-4 shadow-sm border border-light">
+                <i class="fas fa-shield-alt fa-3x text-muted opacity-25 mb-3"></i>
+                <p class="text-muted mb-0 fw-bold">Nessun distintivo ancora guadagnato.</p>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

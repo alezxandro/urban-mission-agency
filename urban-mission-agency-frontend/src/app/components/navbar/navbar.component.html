@@ -1,0 +1,50 @@
+<nav class="navbar navbar-expand-lg navbar-light bg-body-tertiary">
+  <div class="container-fluid">
+    <a class="navbar-brand mt-2 mt-lg-0" routerLink="/"> Agenzia di Missioni Urbane </a>
+
+    <button
+      class="navbar-toggler"
+      type="button"
+      (click)="basicNavbar.toggle()"
+      aria-expanded="false"
+      aria-label="Toggle navigation"
+    >
+      <i class="fas fa-bars"></i>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarBasic" mdbCollapse #basicNavbar="mdbCollapse">
+      @if (authService.currentUser$ | async; as user) {
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/missions" routerLinkActive="active">Missioni</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/leaderboard">Classifica</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/profile">Il Mio Profilo</a>
+          </li>
+        </ul>
+        <div class="d-flex align-items-center ms-auto">
+          <span class="me-3 fw-bold"
+            >Punteggio Totale:
+            <span class="badge bg-primary rounded-pill">{{ user.total_score || 0 }}</span></span
+          >
+          <span class="me-3 text-muted">Ciao, {{ user.username }}</span>
+          <button type="button" class="btn btn-outline-danger btn-sm" (click)="logout()">
+            Esci
+          </button>
+        </div>
+      } @else {
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0"></ul>
+        <div class="d-flex align-items-center ms-auto">
+          <a class="btn btn-outline-primary me-1 px-3" routerLink="/login" role="button">Accedi</a>
+          <a class="btn btn-primary me-1 px-3" routerLink="/register" role="button">Registrati</a>
+        </div>
+      }
+    </div>
+  </div>
+</nav>

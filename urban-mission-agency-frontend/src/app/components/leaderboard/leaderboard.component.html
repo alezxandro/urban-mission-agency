@@ -1,0 +1,63 @@
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <h2 class="mb-4 text-center">Classifica Utenti</h2>
+      <div class="card shadow-3">
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="bg-light">
+                <tr>
+                  <th class="text-center" style="width: 15%">#</th>
+                  <th>Username</th>
+                  <th class="text-end pe-4">Punteggio</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (user of topUsers; track user; let i = $index) {
+                  <tr
+                    [ngClass]="{
+                      'table-warning': i === 0,
+                      'table-secondary': i === 1,
+                      'table-light': i === 2,
+                    }"
+                  >
+                    <td class="text-center fw-bold fs-5">
+                      @if (i === 0) {
+                        <span>🥇</span>
+                      }
+                      @if (i === 1) {
+                        <span>🥈</span>
+                      }
+                      @if (i === 2) {
+                        <span>🥉</span>
+                      }
+                      @if (i > 2) {
+                        <span>{{ i + 1 }}</span>
+                      }
+                    </td>
+                    <td class="fw-bold">
+                      <a
+                        [routerLink]="['/profile', user.id]"
+                        class="text-decoration-none text-dark hover-primary"
+                        >{{ user.username }}</a
+                      >
+                    </td>
+                    <td class="text-end pe-4 fw-bold text-primary">{{ user.total_score }}</td>
+                  </tr>
+                }
+                @if (topUsers.length === 0) {
+                  <tr>
+                    <td colspan="3" class="text-center py-4 text-muted">
+                      Nessun agente classificato.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

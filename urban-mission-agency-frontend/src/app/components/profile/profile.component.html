@@ -1,0 +1,315 @@
+@if (currentUser) {
+  <div class="container py-5">
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="page-header card text-white border-0 shadow-lg">
+          <div class="card-body p-4 p-md-5">
+            <div class="row align-items-center g-4">
+              <div class="col-auto">
+                <div
+                  class="profile-avatar rounded-circle bg-white text-primary d-flex align-items-center justify-content-center fw-bold shadow"
+                >
+                  {{ userInitial }}
+                </div>
+              </div>
+              <div class="col">
+                @if (!isEditing) {
+                  <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
+                    <div>
+                      <h1 class="h3 fw-bold mb-1">{{ currentUser.username }}</h1>
+                      <p class="mb-1 text-white-50">
+                        <i class="fas fa-map-marker-alt me-1"></i>
+                        {{ currentUser.city || 'Città non impostata' }}
+                      </p>
+                      <p class="mb-0 fst-italic text-white-50 small">
+                        "{{ currentUser.bio || 'Nessuna biografia impostata.' }}"
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      mdbRipple
+                      class="btn btn-outline-light btn-sm rounded-pill px-3"
+                      (click)="toggleEdit()"
+                    >
+                      <i class="fas fa-edit me-1"></i> Modifica profilo
+                    </button>
+                  </div>
+                } @else {
+                  <div class="edit-panel bg-white text-dark rounded-4 p-4 shadow">
+                    <h5 class="fw-bold mb-3">
+                      <i class="fas fa-user-edit text-primary me-2"></i>Modifica profilo
+                    </h5>
+                    @if (saveError) {
+                      <div class="alert alert-danger py-2 small mb-3" role="alert">
+                        {{ saveError }}
+                      </div>
+                    }
+                    <div class="row g-3">
+                      <div class="col-md-6">
+                        <mdb-form-control>
+                          <input
+                            mdbInput
+                            type="text"
+                            id="editUsername"
+                            class="form-control"
+                            [(ngModel)]="editData.username"
+                            name="username"
+                          />
+                          <label mdbLabel class="form-label" for="editUsername">Username</label>
+                        </mdb-form-control>
+                      </div>
+                      <div class="col-md-6">
+                        <mdb-form-control>
+                          <input
+                            mdbInput
+                            type="text"
+                            id="editCity"
+                            class="form-control"
+                            [(ngModel)]="editData.city"
+                            name="city"
+                            list="comuniList"
+                            autocomplete="off"
+                          />
+                          <label mdbLabel class="form-label" for="editCity">Città</label>
+                        </mdb-form-control>
+                        <datalist id="comuniList">
+                          @for (c of comuni; track c) {
+                            <option [value]="c.nome"></option>
+                          }
+                        </datalist>
+                      </div>
+                      <div class="col-12">
+                        <mdb-form-control>
+                          <textarea
+                            mdbInput
+                            id="editBio"
+                            class="form-control"
+                            rows="2"
+                            [(ngModel)]="editData.bio"
+                            name="bio"
+                          ></textarea>
+                          <label mdbLabel class="form-label" for="editBio">Biografia</label>
+                        </mdb-form-control>
+                      </div>
+                      <div class="col-12 d-flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          mdbRipple
+                          class="btn btn-primary rounded-pill px-4"
+                          (click)="saveProfile()"
+                        >
+                          <i class="fas fa-save me-1"></i> Salva
+                        </button>
+                        <button
+                          type="button"
+                          mdbRipple
+                          class="btn btn-outline-secondary rounded-pill px-4"
+                          (click)="toggleEdit()"
+                        >
+                          Annulla
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="stat-card card border-0 shadow-sm h-100 text-center p-3">
+          <div class="text-primary fw-bold display-6 mb-0">
+            @if (myRank !== undefined) {
+              #{{ myRank }}
+            } @else {
+              —
+            }
+          </div>
+          <span class="text-muted text-uppercase small fw-bold">Classifica</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card card border-0 shadow-sm h-100 text-center p-3">
+          <div class="text-warning fw-bold display-6 mb-0">
+            {{ currentUser.total_score || 0 }}
+          </div>
+          <span class="text-muted text-uppercase small fw-bold">Punti</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card card border-0 shadow-sm h-100 text-center p-3">
+          <div class="text-success fw-bold display-6 mb-0">{{ approvedProofsCount }}</div>
+          <span class="text-muted text-uppercase small fw-bold">Missioni completate</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card card border-0 shadow-sm h-100 text-center p-3">
+          <div class="text-info fw-bold display-6 mb-0">{{ earnedBadgesCount }}</div>
+          <span class="text-muted text-uppercase small fw-bold">Badge</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+      <div class="card-body p-0">
+        <mdb-tabs>
+          <mdb-tab title="Le mie missioni">
+            <div class="p-4">
+              @if (myMissions.length > 0) {
+                <div class="row g-3">
+                  @for (mission of myMissions; track mission.id) {
+                    <div class="col-md-6 col-lg-4">
+                      <div class="card mission-card h-100 border-0 shadow-sm">
+                        <div class="card-body p-4">
+                          <span class="badge bg-primary-subtle text-primary rounded-pill mb-2">
+                            {{ mission.category || 'esplorazione' }}
+                          </span>
+                          <h5 class="fw-bold mt-1">{{ mission.title }}</h5>
+                          <p class="text-muted small text-truncate-2 mb-3">{{ mission.description }}</p>
+                          <div
+                            class="d-flex justify-content-between align-items-center pt-3 border-top"
+                          >
+                            <span class="text-warning fw-bold">
+                              <i class="fas fa-star me-1"></i>{{ mission.reward_points }}
+                            </span>
+                            <a
+                              routerLink="/missions/{{ mission.id }}"
+                              class="btn btn-outline-primary btn-sm rounded-pill"
+                            >
+                              Gestisci
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              } @else {
+                <div class="text-center py-5 bg-light rounded-4 border border-dashed">
+                  <i class="fas fa-bullseye fa-3x text-muted mb-3 opacity-50"></i>
+                  <p class="text-muted mb-3">Non hai ancora creato nessuna missione.</p>
+                  <a routerLink="/missions/create" class="btn btn-success rounded-pill px-4">
+                    Crea la prima missione
+                  </a>
+                </div>
+              }
+            </div>
+          </mdb-tab>
+
+          <mdb-tab title="Le mie prove">
+            <div class="p-4">
+              @if (myProofs.length > 0) {
+                <div class="row g-3">
+                  @for (proof of myProofs; track proof.id) {
+                    <div class="col-md-6">
+                      <div class="card proof-card h-100 border-0 shadow-sm">
+                        <div class="card-body p-4">
+                          <div class="d-flex justify-content-between align-items-start mb-3">
+                            <a
+                              routerLink="/missions/{{ proof.mission_id }}"
+                              class="fw-bold text-decoration-none"
+                            >
+                              Missione #{{ proof.mission_id }}
+                            </a>
+                            <span
+                              class="badge rounded-pill"
+                              [ngClass]="proofStatusClass(proof.status)"
+                            >
+                              {{ proofStatusLabel(proof.status) }}
+                            </span>
+                          </div>
+                          <div class="d-flex gap-3 align-items-start">
+                            @if (proof.photo_path) {
+                              <img
+                                [src]="uploadsUrl + '/' + proof.photo_path"
+                                alt="Foto prova"
+                                class="proof-thumb rounded-3 flex-shrink-0"
+                              />
+                            } @else {
+                              <div
+                                class="proof-thumb rounded-3 bg-light d-flex align-items-center justify-content-center flex-shrink-0"
+                              >
+                                <i class="fas fa-align-left text-muted"></i>
+                              </div>
+                            }
+                            <p class="text-muted small mb-0 flex-grow-1">
+                              {{ proof.proof_text || 'Prova in attesa di invio.' }}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              } @else {
+                <div class="text-center py-5 bg-light rounded-4 border border-dashed">
+                  <i class="fas fa-clipboard-check fa-3x text-muted mb-3 opacity-50"></i>
+                  <p class="text-muted mb-3">Nessuna prova inviata finora.</p>
+                  <a routerLink="/missions" class="btn btn-primary rounded-pill px-4">
+                    Esplora le missioni
+                  </a>
+                </div>
+              }
+            </div>
+          </mdb-tab>
+
+          <mdb-tab title="I miei badge">
+            <div class="p-4">
+              @if (badgeProgress.length > 0) {
+                <div class="row g-3">
+                  @for (badge of badgeProgress; track badge.badge_name) {
+                    <div class="col-md-6 col-lg-4">
+                      <div
+                        class="card badge-card h-100 border-0 shadow-sm"
+                        [class.bg-light]="badge.is_completed"
+                      >
+                        <div class="card-body p-4 text-center position-relative">
+                          @if (badge.is_completed) {
+                            <i
+                              class="fas fa-check-circle text-success position-absolute top-0 end-0 m-3"
+                            ></i>
+                          }
+                          <i
+                            class="fas fa-medal fa-2x mb-3"
+                            [ngClass]="
+                              badge.is_completed ? 'text-warning' : 'text-secondary opacity-50'
+                            "
+                          ></i>
+                          <h6 class="fw-bold mb-1">{{ badge.badge_name }}</h6>
+                          <p class="small text-muted mb-3">{{ badge.description }}</p>
+                          <div class="progress rounded-pill" style="height: 8px">
+                            <div
+                              class="progress-bar rounded-pill"
+                              [ngClass]="badge.is_completed ? 'bg-success' : 'bg-primary'"
+                              role="progressbar"
+                              [style.width]="
+                                (badge.current_value / badge.target_value) * 100 + '%'
+                              "
+                            ></div>
+                          </div>
+                          <div class="mt-2 small text-muted fw-bold">
+                            {{ badge.current_value }} / {{ badge.target_value }}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              } @else {
+                <div class="text-center py-5">
+                  <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Caricamento...</span>
+                  </div>
+                </div>
+              }
+            </div>
+          </mdb-tab>
+        </mdb-tabs>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,87 @@
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-body p-5">
+          <h3 class="text-center mb-4">Crea Nuova Missione</h3>
+          @if (errorMessage) {
+            <div class="alert alert-danger" role="alert">
+              {{ errorMessage }}
+            </div>
+          }
+          <form (ngSubmit)="onSubmit()">
+            
+            <mdb-form-control class="mb-4">
+              <input mdbInput type="text" id="titleInput" class="form-control" [(ngModel)]="title" name="title" required />
+              <label mdbLabel class="form-label" for="titleInput">Inserisci il titolo della missione</label>
+            </mdb-form-control>
+
+            <mdb-form-control class="mb-4">
+              <textarea mdbInput id="descriptionInput" class="form-control" rows="4" [(ngModel)]="description" name="description" required></textarea>
+              <label mdbLabel class="form-label" for="descriptionInput">Descrizione della missione</label>
+            </mdb-form-control>
+
+            <mdb-form-control class="mb-4">
+              <input
+                mdbInput
+                type="text"
+                id="cityInput"
+                class="form-control"
+                [(ngModel)]="city"
+                name="city"
+                list="comuniList"
+                autocomplete="off"
+                required
+              />
+              <label mdbLabel class="form-label" for="cityInput">Città (es. Milano)</label>
+            </mdb-form-control>
+            <datalist id="comuniList">
+              @for (c of comuni; track c) {
+                <option [value]="c.nome"></option>
+              }
+            </datalist>
+
+            <mdb-form-control class="mb-4">
+              <input mdbInput type="text" id="locationInput" class="form-control" [(ngModel)]="locationDetails" name="locationDetails" required />
+              <label mdbLabel class="form-label" for="locationInput">Indirizzo o Specifiche sul Luogo</label>
+            </mdb-form-control>
+
+            <div class="mb-4 text-start">
+              <label class="form-label d-block fw-bold">Tipo di Prova Richiesta</label>
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="proofType" id="proofPhoto" value="PHOTO" [(ngModel)]="proofType" />
+                <label class="form-check-label" for="proofPhoto">Prova Fotografica</label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="proofType" id="proofText" value="TEXT" [(ngModel)]="proofType" />
+                <label class="form-check-label" for="proofText">Prova Testuale</label>
+              </div>
+            </div>
+
+            <mdb-form-control class="mb-4">
+              <input mdbInput type="number" id="rewardPoints" class="form-control" [(ngModel)]="rewardPoints" name="rewardPoints" required />
+              <label mdbLabel class="form-label" for="rewardPoints">Punti Ricompensa</label>
+            </mdb-form-control>
+
+            <div class="mb-4">
+              <label class="form-label" for="categorySelect">Categoria</label>
+              <select class="form-select" id="categorySelect" [(ngModel)]="category" name="category">
+                <option value="esplorazione">Esplorazione</option>
+                <option value="cultura">Cultura</option>
+                <option value="fotografia">Fotografia</option>
+                <option value="utilità">Utilità</option>
+              </select>
+            </div>
+
+
+
+            <button type="submit" mdbRipple class="btn btn-success btn-block mb-4 w-100">
+              Salva Missione
+            </button>
+            <a routerLink="/missions" class="btn btn-link w-100 text-center">Annulla</a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

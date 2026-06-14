@@ -1,0 +1,287 @@
+<div class="bg-light min-vh-100 py-5">
+  <div class="container">
+
+    <div class="page-header card shadow-4-strong mb-5 text-white border-0">
+      <div class="card-body p-5 text-center">
+        <h1 class="display-4 fw-bold mb-4">Esplora Missioni</h1>
+        <p class="lead mb-4">
+          Trova la tua prossima avventura urbana e guadagna ricompense esclusive.
+        </p>
+
+
+        <div class="row justify-content-center">
+          <div class="col-md-8">
+            <form (ngSubmit)="loadMissions()" class="d-flex bg-white rounded shadow-sm p-1">
+              <input
+                type="text"
+                class="form-control border-0 shadow-none px-3 py-2"
+                placeholder="Cerca missioni per titolo o descrizione..."
+                [(ngModel)]="searchQuery"
+                name="searchQuery"
+                (ngModelChange)="onFilterChange()"
+                style="box-shadow: none !important"
+              />
+              <button
+                type="submit"
+                mdbRipple
+                class="btn btn-primary px-4 ms-1 text-nowrap flex-shrink-0"
+              >
+                Cerca
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+
+      <div class="col-lg-3 mb-4">
+        <div class="card shadow-2-strong sticky-top" style="top: 2rem">
+          <div class="card-body p-4">
+            <h5 class="card-title fw-bold mb-4 text-dark">
+              <i class="fas fa-filter me-2 text-primary"></i> Filtri
+            </h5>
+
+            <form (ngSubmit)="loadMissions()">
+
+              <div class="mb-4">
+                <label
+                  class="form-label text-muted small fw-bold text-uppercase"
+                  for="searchCategory"
+                  >Categoria</label
+                >
+                <select
+                  class="form-select border"
+                  id="searchCategory"
+                  [(ngModel)]="category"
+                  name="category"
+                  (change)="loadMissions()"
+                >
+                  <option value="">Tutte le Categorie</option>
+                  <option value="esplorazione">Esplorazione</option>
+                  <option value="cultura">Cultura</option>
+                  <option value="fotografia">Fotografia</option>
+                  <option value="utilità">Utilità</option>
+                </select>
+              </div>
+
+
+              <div class="mb-4">
+                <label class="form-label text-muted small fw-bold text-uppercase" for="searchCity"
+                  >Città</label
+                >
+                <div class="input-group border rounded mb-2">
+                  <span class="input-group-text bg-white border-0"
+                    ><i class="fas fa-map-marker-alt text-muted"></i
+                  ></span>
+                  <input
+                    type="text"
+                    class="form-control border-0 shadow-none"
+                    id="searchCity"
+                    placeholder="Cerca città e premi Aggiungi"
+                    [(ngModel)]="cityInput"
+                    name="cityInput"
+                    list="comuniList"
+                    (keyup.enter)="$event.preventDefault(); addCity()"
+                    style="box-shadow: none !important"
+                  />
+                  <button
+                    type="button"
+                    class="btn btn-primary px-3"
+                    (click)="addCity()"
+                    style="box-shadow: none !important"
+                  >
+                    Aggiungi
+                  </button>
+                </div>
+                <datalist id="comuniList">
+                  @for (comune of comuni; track comune) {
+                    <option [value]="comune.nome"></option>
+                  }
+                </datalist>
+
+
+                @if (cities.length > 0) {
+                  <div class="d-flex flex-wrap gap-2">
+                    @for (c of cities; track c; let i = $index) {
+                      <span
+                        class="badge bg-primary-subtle text-primary border border-primary rounded-pill d-flex align-items-center py-2 px-3 shadow-sm"
+                      >
+                        {{ c }}
+                        <i
+                          class="fas fa-times ms-2 text-danger"
+                          style="cursor: pointer"
+                          (click)="removeCity(i)"
+                          title="Rimuovi"
+                        ></i>
+                      </span>
+                    }
+                  </div>
+                }
+              </div>
+
+
+              <div class="mb-4">
+                <label class="form-label text-muted small fw-bold text-uppercase"
+                  >Punti Ricompensa</label
+                >
+                <div class="row g-2">
+                  <div class="col-6">
+                    <input
+                      type="number"
+                      class="form-control text-center border shadow-none"
+                      placeholder="Min"
+                      [(ngModel)]="minPoints"
+                      name="minPoints"
+                      (ngModelChange)="onFilterChange()"
+                      style="box-shadow: none !important"
+                    />
+                  </div>
+                  <div class="col-6">
+                    <input
+                      type="number"
+                      class="form-control text-center border shadow-none"
+                      placeholder="Max"
+                      [(ngModel)]="maxPoints"
+                      name="maxPoints"
+                      (ngModelChange)="onFilterChange()"
+                      style="box-shadow: none !important"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" mdbRipple class="btn btn-primary w-100 mb-2">
+                Applica Filtri
+              </button>
+              <button
+                type="button"
+                class="btn btn-light btn-block shadow-0 border w-100"
+                (click)="resetFilters()"
+              >
+                Reset
+              </button>
+            </form>
+
+            <hr class="my-4" />
+
+            <button mdbRipple class="btn btn-success w-100 shadow-sm" routerLink="/missions/create">
+              <i class="fas fa-plus me-2"></i> Crea Missione
+            </button>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="col-lg-9">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h4 class="fw-bold mb-0 text-dark">
+            Risultati <span class="badge bg-primary ms-2">{{ missions.length }}</span>
+          </h4>
+        </div>
+
+        <div class="row g-4">
+          @for (mission of missions; track mission) {
+            <div class="col-md-6 col-xl-6">
+
+              <div class="card shadow-2-strong h-100 mission-card">
+                <div class="card-body p-4 d-flex flex-column">
+                  <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                      <span class="badge rounded-pill bg-info text-dark px-3 py-2 shadow-0">
+                        {{ mission.category || 'esplorazione' | uppercase }}
+                      </span>
+                      <span
+                        class="badge rounded-pill bg-secondary text-white px-3 py-2 shadow-0 ms-2"
+                        title="Prove sottomesse"
+                      >
+                        <i class="fas fa-users me-1"></i> {{ mission.submissions_count || 0 }}
+                      </span>
+                      @if (isMissionCreator(mission)) {
+                        <span
+                          class="badge rounded-pill bg-success text-white px-3 py-2 shadow-0 ms-2"
+                        >
+                          <i class="fas fa-user-check me-1"></i> Tua
+                        </span>
+                      }
+                      @if (getPendingCount(mission.id) > 0 && (isMissionCreator(mission) || isModerator)) {
+                        <span
+                          class="badge rounded-pill bg-warning text-dark px-3 py-2 shadow-0 ms-2"
+                          title="Prove in attesa di valutazione"
+                        >
+                          <i class="fas fa-clock me-1"></i> {{ getPendingCount(mission.id) }} da valutare
+                        </span>
+                      }
+                    </div>
+                    <div
+                      class="d-flex align-items-center bg-warning text-dark px-2 py-1 rounded small fw-bold"
+                    >
+                      <i class="fas fa-star me-1"></i> {{ mission.reward_points }}
+                    </div>
+                  </div>
+                  <h5 class="card-title fw-bold mb-2 text-dark">{{ mission.title }}</h5>
+                  <div class="text-muted small mb-3">
+                    <span class="me-3"
+                      ><i class="far fa-calendar-alt me-1"></i>
+                      {{ mission.created_at | date: 'shortDate' }}</span
+                    >
+                    @if (mission.city) {
+                      <span class="me-3"
+                        ><i class="fas fa-map-marker-alt me-1 text-danger"></i>
+                        {{ mission.city }}</span
+                      >
+                    }
+                    @if (mission.creator_username) {
+                      <span>
+                        <i class="fas fa-user-edit me-1 text-primary"></i> Creata da:
+                        <a
+                          [routerLink]="['/profile', mission.creator_id]"
+                          class="text-decoration-none fw-semibold"
+                        >
+                          {{ mission.creator_username }}
+                        </a>
+                      </span>
+                    }
+                  </div>
+                  <p class="card-text text-secondary flex-grow-1 text-truncate-3">
+                    {{ mission.description }}
+                  </p>
+                  <a
+                    routerLink="/missions/{{ mission.id }}"
+                    mdbRipple
+                    class="btn btn-block mt-3 w-100"
+                    [ngClass]="
+                      showReviewButton(mission)
+                        ? isModerator && !isMissionCreator(mission)
+                          ? 'btn-warning'
+                          : 'btn-outline-success'
+                        : 'btn-outline-primary'
+                    "
+                  >
+                    {{ showReviewButton(mission) ? reviewButtonLabel(mission) : 'Vedi Dettagli' }}
+                  </a>
+                </div>
+              </div>
+            </div>
+          }
+
+          @if (missions.length === 0) {
+            <div class="col-12 text-center mt-5">
+              <div class="card shadow-0 border p-5">
+                <div class="card-body">
+                  <i class="fas fa-search-location fa-4x text-muted mb-4 opacity-50"></i>
+                  <h4 class="text-dark fw-bold">Nessuna missione trovata</h4>
+                  <p class="text-muted">Prova a modificare i filtri di ricerca.</p>
+                  <button class="btn btn-primary px-4 mt-3" (click)="resetFilters()">
+                    Resetta Filtri
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

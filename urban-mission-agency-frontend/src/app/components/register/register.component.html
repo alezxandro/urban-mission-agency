@@ -1,0 +1,88 @@
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-body p-5">
+          <h3 class="text-center mb-4">Registrazione</h3>
+          @if (errorMessage) {
+            <div class="alert alert-danger" role="alert">
+              {{ errorMessage }}
+            </div>
+          }
+          <form (ngSubmit)="onSubmit()">
+            <mdb-form-control class="mb-4">
+              <input
+                mdbInput
+                type="text"
+                id="usernameInput"
+                class="form-control"
+                [(ngModel)]="username"
+                name="username"
+                required
+              />
+              <label mdbLabel class="form-label" for="usernameInput">Username</label>
+            </mdb-form-control>
+
+            <mdb-form-control class="mb-4">
+              <input
+                mdbInput
+                type="password"
+                id="passwordInput"
+                class="form-control"
+                [(ngModel)]="password"
+                name="password"
+                required
+              />
+              <label mdbLabel class="form-label" for="passwordInput">Password</label>
+            </mdb-form-control>
+
+            <mdb-form-control class="mb-1">
+              <input
+                mdbInput
+                type="text"
+                id="cityInput"
+                class="form-control"
+                [(ngModel)]="city"
+                name="city"
+                list="comuniList"
+                autocomplete="off"
+              />
+              <label mdbLabel class="form-label" for="cityInput">Città (opzionale)</label>
+            </mdb-form-control>
+            <datalist id="comuniList">
+              @for (c of comuni; track c) {
+                <option [value]="c.nome"></option>
+              }
+            </datalist>
+            <div class="form-text mb-4 text-muted small px-1">
+              Se inserisci il tuo comune aiuterà a mostrarti le missioni nella tua zona.
+            </div>
+
+            <mdb-form-control class="mb-4">
+              <textarea
+                mdbInput
+                class="form-control"
+                id="bioInput"
+                rows="2"
+                [(ngModel)]="bio"
+                name="bio"
+              ></textarea>
+              <label mdbLabel class="form-label" for="bioInput">Bio (opzionale)</label>
+            </mdb-form-control>
+
+            <button type="submit" mdbRipple class="btn btn-primary btn-block mb-4 w-100">
+              Registrati
+            </button>
+
+            <div class="text-center">
+              <p>
+                Hai già un account?
+                <a routerLink="/login" class="text-primary fw-bold">Accedi</a>
+              </p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
